@@ -391,7 +391,7 @@ export default function EnvironmentEngine() {
           <h2 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight mb-4">
             <span className="gradient-text-green">ENVIRONMENT ENGINE</span>
           </h2>
-          <p className="text-zinc-400 text-lg md:text-xl max-w-2xl mx-auto">
+          <p className="text-zinc-400 text-base sm:text-lg md:text-xl max-w-2xl mx-auto">
             7-Stage Carbon Capture System
           </p>
         </motion.div>
@@ -507,33 +507,33 @@ export default function EnvironmentEngine() {
           whileInView={{ opacity: 1, scale: 1 }}
           viewport={{ once: true, margin: '-60px' }}
           transition={{ duration: 0.8, delay: 0.3 }}
-          className="mt-16 flex flex-col sm:flex-row items-center justify-center gap-8"
+          className="mt-16 flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-8"
         >
-          <div className="glass-card rounded-2xl px-8 py-5 flex flex-col items-center">
+          <div className="glass-card rounded-2xl px-4 sm:px-8 py-4 sm:py-5 flex flex-col items-center">
             <p className="text-xs text-zinc-500 uppercase tracking-widest font-mono mb-1">
               Carbon Captured
             </p>
-            <p className="text-3xl md:text-4xl font-bold gradient-text-green">
+            <p className="text-2xl sm:text-3xl md:text-4xl font-bold gradient-text-green">
               <CarbonCounter /> <span className="text-lg text-green-400/70">tons/day</span>
             </p>
           </div>
 
-          <div className="glass-card rounded-2xl px-8 py-5 flex flex-col items-center">
+          <div className="glass-card rounded-2xl px-4 sm:px-8 py-4 sm:py-5 flex flex-col items-center">
             <p className="text-xs text-zinc-500 uppercase tracking-widest font-mono mb-1">
               Air Quality Index
             </p>
-            <p className="text-3xl md:text-4xl font-bold" style={{ color: '#22c55e' }}>
-              AQI <span className="text-lg text-green-400/70">42</span>
-              <span className="text-sm text-green-400 ml-2">Good</span>
+            <p className="text-2xl sm:text-3xl md:text-4xl font-bold" style={{ color: '#22c55e' }}>
+              AQI <span className="text-base sm:text-lg text-green-400/70">42</span>
+              <span className="text-xs sm:text-sm text-green-400 ml-1 sm:ml-2">Good</span>
             </p>
           </div>
 
-          <div className="glass-card rounded-2xl px-8 py-5 flex flex-col items-center">
+          <div className="glass-card rounded-2xl px-4 sm:px-8 py-4 sm:py-5 flex flex-col items-center">
             <p className="text-xs text-zinc-500 uppercase tracking-widest font-mono mb-1">
               Filter Efficiency
             </p>
-            <p className="text-3xl md:text-4xl font-bold" style={{ color: '#06b6d4' }}>
-              99.7<span className="text-lg text-cyan-400/70">%</span>
+            <p className="text-2xl sm:text-3xl md:text-4xl font-bold" style={{ color: '#06b6d4' }}>
+              99.7<span className="text-base sm:text-lg text-cyan-400/70">%</span>
             </p>
           </div>
         </motion.div>

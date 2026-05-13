@@ -249,7 +249,7 @@ export default function ThreeZeroOverview() {
         </motion.div>
 
         {/* Three zero cards */}
-        <div className="relative grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
+        <div className="relative grid grid-cols-1 lg:grid-cols-3 gap-6 md:gap-8">
           {/* Connection lines between cards (desktop) */}
           <div className="absolute left-1/3 top-1/2 -translate-x-1/2 -translate-y-1/2 z-20 hidden lg:block">
             <ConnectionLine color={zeros[0].colorHex} />

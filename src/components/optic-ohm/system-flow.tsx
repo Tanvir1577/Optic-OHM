@@ -396,7 +396,7 @@ export default function SystemFlow() {
           <h2 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight mb-4">
             <span className="gradient-text-rainbow">SYSTEM INTERCONNECTION</span>
           </h2>
-          <p className="text-zinc-400 text-lg md:text-xl max-w-2xl mx-auto">
+          <p className="text-zinc-400 text-base sm:text-lg md:text-xl max-w-2xl mx-auto">
             How Everything Connects
           </p>
         </motion.div>
@@ -410,7 +410,7 @@ export default function SystemFlow() {
           className="relative mx-auto"
           style={{ maxWidth: '700px' }}
         >
-          <div className="relative w-full" style={{ aspectRatio: '1 / 1' }}>
+          <div className="relative w-full" style={{ aspectRatio: '1 / 1', maxWidth: '700px' }}>
 
             {/* ─ SVG Connection Layer ─ */}
             <svg

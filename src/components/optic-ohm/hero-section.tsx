@@ -1,234 +1,202 @@
 'use client';
 
-import React from 'react';
+import React, { useRef, useEffect, useState, useCallback } from 'react';
 import { motion } from 'framer-motion';
-import { Heart, Briefcase, Leaf, ChevronDown } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
 /* ------------------------------------------------------------------ */
-/*  Animation variants                                                 */
+/*  Constants                                                          */
 /* ------------------------------------------------------------------ */
 
-const containerVariants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: { staggerChildren: 0.18, delayChildren: 0.3 },
-  },
-};
-
-const itemVariants = {
-  hidden: { opacity: 0, y: 40, filter: 'blur(10px)' },
-  visible: {
-    opacity: 1,
-    y: 0,
-    filter: 'blur(0px)',
-    transition: { duration: 0.9, ease: [0.22, 1, 0.36, 1] },
-  },
-};
-
-const statCardVariants = {
-  hidden: { opacity: 0, y: 30, scale: 0.9 },
-  visible: (i: number) => ({
-    opacity: 1,
-    y: 0,
-    scale: 1,
-    transition: {
-      delay: 1.4 + i * 0.15,
-      duration: 0.7,
-      ease: [0.22, 1, 0.36, 1],
-    },
-  }),
-};
+const TITLE = 'OPTIC OHM';
+const PARTICLE_COUNT = 70;
+const LINE_DISTANCE = 120;
 
 /* ------------------------------------------------------------------ */
-/*  Data                                                               */
+/*  Canvas Particle Network                                            */
+/* ------------------------------------------------------------------ */
+
+interface Particle {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  radius: number;
+  opacity: number;
+}
+
+function ParticleField() {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const particlesRef = useRef<Particle[]>([]);
+  const animRef = useRef<number>(0);
+
+  const initParticles = useCallback((width: number, height: number) => {
+    const particles: Particle[] = [];
+    for (let i = 0; i < PARTICLE_COUNT; i++) {
+      particles.push({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        vx: (Math.random() - 0.5) * 0.35,
+        vy: (Math.random() - 0.5) * 0.35,
+        radius: Math.random() * 1.2 + 0.5,
+        opacity: Math.random() * 0.5 + 0.2,
+      });
+    }
+    particlesRef.current = particles;
+  }, []);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const resize = () => {
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = window.innerWidth * dpr;
+      canvas.height = window.innerHeight * dpr;
+      canvas.style.width = `${window.innerWidth}px`;
+      canvas.style.height = `${window.innerHeight}px`;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      initParticles(window.innerWidth, window.innerHeight);
+    };
+
+    resize();
+    window.addEventListener('resize', resize);
+
+    const draw = () => {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      ctx.clearRect(0, 0, w, h);
+
+      const particles = particlesRef.current;
+
+      // Update positions
+      for (const p of particles) {
+        p.x += p.vx;
+        p.y += p.vy;
+        if (p.x < 0) p.x = w;
+        if (p.x > w) p.x = 0;
+        if (p.y < 0) p.y = h;
+        if (p.y > h) p.y = 0;
+      }
+
+      // Draw lines between close particles
+      for (let i = 0; i < particles.length; i++) {
+        for (let j = i + 1; j < particles.length; j++) {
+          const dx = particles[i].x - particles[j].x;
+          const dy = particles[i].y - particles[j].y;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+          if (dist < LINE_DISTANCE) {
+            const alpha = (1 - dist / LINE_DISTANCE) * 0.15;
+            ctx.beginPath();
+            ctx.moveTo(particles[i].x, particles[i].y);
+            ctx.lineTo(particles[j].x, particles[j].y);
+            ctx.strokeStyle = `rgba(16, 185, 129, ${alpha})`;
+            ctx.lineWidth = 0.5;
+            ctx.stroke();
+          }
+        }
+      }
+
+      // Draw particles
+      for (const p of particles) {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(52, 211, 153, ${p.opacity * 0.7})`;
+        ctx.fill();
+      }
+
+      animRef.current = requestAnimationFrame(draw);
+    };
+
+    draw();
+
+    return () => {
+      window.removeEventListener('resize', resize);
+      cancelAnimationFrame(animRef.current);
+    };
+  }, [initParticles]);
+
+  return (
+    <canvas
+      ref={canvasRef}
+      className="pointer-events-none absolute inset-0"
+      aria-hidden="true"
+    />
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/*  Animated Counter                                                   */
+/* ------------------------------------------------------------------ */
+
+function useCounter(target: number, duration = 2000, decimals = 0, suffix = '') {
+  const [value, setValue] = useState(0);
+
+  useEffect(() => {
+    let start = 0;
+    const startTime = performance.now();
+
+    const animate = (now: number) => {
+      const elapsed = now - startTime;
+      const progress = Math.min(elapsed / duration, 1);
+      // easeOutExpo
+      const eased = progress === 1 ? 1 : 1 - Math.pow(2, -10 * progress);
+      const current = eased * target;
+      setValue(current);
+      if (progress < 1) {
+        requestAnimationFrame(animate);
+      }
+    };
+
+    // Delay counter start slightly
+    const timeout = setTimeout(() => {
+      requestAnimationFrame(animate);
+    }, 1200);
+
+    return () => clearTimeout(timeout);
+  }, [target, duration]);
+
+  const display = decimals > 0 ? value.toFixed(decimals) : Math.round(value);
+  return `${display}${suffix}`;
+}
+
+/* ------------------------------------------------------------------ */
+/*  Stats Data                                                         */
 /* ------------------------------------------------------------------ */
 
 const stats = [
   {
-    icon: Heart,
-    label: 'Zero Poverty',
-    gradient: 'gradient-text-emerald',
-    glow: 'rgba(16, 185, 129, 0.35)',
-    borderColor: 'border-emerald-500/20',
-    hoverBorder: 'hover:border-emerald-500/40',
-    iconColor: 'text-emerald-400',
+    value: 847,
+    suffix: '',
+    decimals: 0,
+    label: 'Tons Carbon Captured Daily',
+    color: 'emerald',
+    borderClass: 'border-t-emerald-500',
+    textClass: 'text-emerald-400',
   },
   {
-    icon: Briefcase,
-    label: 'Zero Unemployment',
-    gradient: 'gradient-text-amber',
-    glow: 'rgba(245, 158, 11, 0.35)',
-    borderColor: 'border-amber-500/20',
-    hoverBorder: 'hover:border-amber-500/40',
-    iconColor: 'text-amber-400',
+    value: 97,
+    suffix: '%',
+    decimals: 0,
+    label: 'Employment Rate',
+    color: 'cyan',
+    borderClass: 'border-t-cyan-400',
+    textClass: 'text-cyan-400',
   },
   {
-    icon: Leaf,
-    label: 'Zero Carbon',
-    gradient: 'gradient-text-cyan',
-    glow: 'rgba(6, 182, 212, 0.35)',
-    borderColor: 'border-cyan-500/20',
-    hoverBorder: 'hover:border-cyan-500/40',
-    iconColor: 'text-cyan-400',
+    value: 2.4,
+    suffix: 'M',
+    decimals: 1,
+    label: 'Lives Impacted',
+    color: 'amber',
+    borderClass: 'border-t-amber-400',
+    textClass: 'text-amber-400',
   },
 ];
-
-/* ------------------------------------------------------------------ */
-/*  Floating particles                                                 */
-/* ------------------------------------------------------------------ */
-
-function Particles() {
-  const particles = Array.from({ length: 20 }, (_, i) => ({
-    id: i,
-    left: `${(i * 37 + 13) % 100}%`,
-    size: Math.max(2, (i % 4) + 1),
-    delay: `${(i * 1.7) % 8}s`,
-    duration: `${6 + (i % 5)}s`,
-    opacity: 0.15 + (i % 3) * 0.1,
-  }));
-
-  return (
-    <div className="pointer-events-none absolute inset-0 overflow-hidden">
-      {particles.map((p) => (
-        <div
-          key={p.id}
-          className="absolute rounded-full bg-emerald-400"
-          style={{
-            left: p.left,
-            bottom: '-5%',
-            width: p.size,
-            height: p.size,
-            opacity: p.opacity,
-            animation: `particle-drift ${p.duration} ${p.delay} linear infinite`,
-          }}
-        />
-      ))}
-    </div>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/*  Glowing orbs                                                       */
-/* ------------------------------------------------------------------ */
-
-function GlowingOrbs() {
-  const orbs = [
-    {
-      size: 'w-72 h-72 sm:w-96 sm:h-96',
-      color: 'bg-emerald-500',
-      top: '10%',
-      left: '-10%',
-      opacity: 'opacity-[0.07]',
-      animation: 'animate-[glow-pulse_6s_ease-in-out_infinite]',
-    },
-    {
-      size: 'w-56 h-56 sm:w-80 sm:h-80',
-      color: 'bg-purple-500',
-      top: '50%',
-      right: '-8%',
-      opacity: 'opacity-[0.06]',
-      animation: 'animate-[glow-pulse-purple_8s_ease-in-out_infinite]',
-    },
-    {
-      size: 'w-48 h-48 sm:w-64 sm:h-64',
-      color: 'bg-cyan-500',
-      bottom: '10%',
-      left: '20%',
-      opacity: 'opacity-[0.05]',
-      animation: 'animate-[glow-pulse-cyan_7s_ease-in-out_infinite]',
-    },
-    {
-      size: 'w-40 h-40 sm:w-52 sm:h-52',
-      color: 'bg-amber-500',
-      top: '25%',
-      right: '25%',
-      opacity: 'opacity-[0.04]',
-      animation: 'animate-[glow-pulse-amber_9s_ease-in-out_infinite]',
-    },
-  ];
-
-  return (
-    <div className="pointer-events-none absolute inset-0 overflow-hidden">
-      {orbs.map((orb, i) => (
-        <div
-          key={i}
-          className={cn(
-            'absolute rounded-full blur-3xl',
-            orb.size,
-            orb.color,
-            orb.opacity,
-            orb.animation
-          )}
-          style={{ top: orb.top, left: orb.left, right: orb.right, bottom: orb.bottom }}
-        />
-      ))}
-    </div>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/*  Orbiting SVG rings                                                 */
-/* ------------------------------------------------------------------ */
-
-function OrbitalRings() {
-  return (
-    <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-      <svg
-        className="absolute opacity-30"
-        width="600"
-        height="600"
-        viewBox="0 0 600 600"
-        fill="none"
-        style={{ width: 'min(80vw, 600px)', height: 'min(80vw, 600px)' }}
-      >
-        {/* Outer orbit - slow spin */}
-        <g style={{ animation: 'spin-slow 30s linear infinite', transformOrigin: '300px 300px' }}>
-          <circle cx="300" cy="300" r="260" stroke="url(#orbitGrad1)" strokeWidth="0.5" strokeDasharray="4 8" />
-          <circle cx="300" cy="40" r="4" fill="#10b981" opacity="0.8" />
-          <circle cx="300" cy="560" r="3" fill="#34d399" opacity="0.6" />
-        </g>
-
-        {/* Middle orbit - reverse spin */}
-        <g style={{ animation: 'spin-reverse 22s linear infinite', transformOrigin: '300px 300px' }}>
-          <circle cx="300" cy="300" r="200" stroke="url(#orbitGrad2)" strokeWidth="0.5" strokeDasharray="6 10" />
-          <circle cx="100" cy="300" r="3.5" fill="#8b5cf6" opacity="0.7" />
-          <circle cx="500" cy="300" r="3" fill="#a78bfa" opacity="0.5" />
-        </g>
-
-        {/* Inner orbit */}
-        <g style={{ animation: 'spin-slow 15s linear infinite', transformOrigin: '300px 300px' }}>
-          <circle cx="300" cy="300" r="140" stroke="url(#orbitGrad3)" strokeWidth="0.5" strokeDasharray="3 6" />
-          <circle cx="300" cy="160" r="2.5" fill="#06b6d4" opacity="0.7" />
-        </g>
-
-        {/* Decorative connecting lines */}
-        <line x1="300" y1="40" x2="100" y2="300" stroke="#10b981" strokeWidth="0.2" opacity="0.2" />
-        <line x1="500" y1="300" x2="300" y2="160" stroke="#8b5cf6" strokeWidth="0.2" opacity="0.2" />
-
-        {/* Gradient defs */}
-        <defs>
-          <linearGradient id="orbitGrad1" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#10b981" stopOpacity="0.6" />
-            <stop offset="50%" stopColor="#06b6d4" stopOpacity="0.3" />
-            <stop offset="100%" stopColor="#10b981" stopOpacity="0.6" />
-          </linearGradient>
-          <linearGradient id="orbitGrad2" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#8b5cf6" stopOpacity="0.6" />
-            <stop offset="50%" stopColor="#f59e0b" stopOpacity="0.3" />
-            <stop offset="100%" stopColor="#8b5cf6" stopOpacity="0.6" />
-          </linearGradient>
-          <linearGradient id="orbitGrad3" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#06b6d4" stopOpacity="0.5" />
-            <stop offset="100%" stopColor="#22c55e" stopOpacity="0.5" />
-          </linearGradient>
-        </defs>
-      </svg>
-    </div>
-  );
-}
 
 /* ------------------------------------------------------------------ */
 /*  Hero Section                                                       */
@@ -242,142 +210,227 @@ export default function HeroSection() {
     }
   };
 
+  const counter1 = useCounter(847, 2200, 0, '');
+  const counter2 = useCounter(97, 2000, 0, '%');
+  const counter3 = useCounter(2.4, 2400, 1, 'M');
+  const counters = [counter1, counter2, counter3];
+
   return (
     <section
       id="hero"
-      className="noise-overlay relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-[#050510]"
+      className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-[#050510]"
     >
-      {/* Hex grid background */}
-      <div className="bg-hex-pattern pointer-events-none absolute inset-0" />
+      {/* Canvas particle network */}
+      <ParticleField />
 
-      {/* Glowing orbs */}
-      <GlowingOrbs />
+      {/* Gradient orbs */}
+      <div className="pointer-events-none absolute inset-0" aria-hidden="true">
+        {/* Top-left emerald orb */}
+        <div
+          className="absolute -left-32 top-[5%] h-[500px] w-[500px] rounded-full opacity-[0.07] blur-[100px]"
+          style={{ background: 'radial-gradient(circle, #10b981, transparent 70%)' }}
+        />
+        {/* Right purple orb */}
+        <div
+          className="absolute -right-20 top-[35%] h-[400px] w-[400px] rounded-full opacity-[0.05] blur-[80px]"
+          style={{ background: 'radial-gradient(circle, #8b5cf6, transparent 70%)' }}
+        />
+        {/* Bottom-center cyan orb */}
+        <div
+          className="absolute bottom-[5%] left-1/3 h-[350px] w-[350px] rounded-full opacity-[0.04] blur-[90px]"
+          style={{ background: 'radial-gradient(circle, #06b6d4, transparent 70%)' }}
+        />
+      </div>
 
-      {/* Particles */}
-      <Particles />
-
-      {/* Orbital rings */}
-      <OrbitalRings />
-
-      {/* Content */}
+      {/* Content container */}
       <motion.div
-        variants={containerVariants}
         initial="hidden"
         animate="visible"
         className="relative z-10 flex flex-col items-center px-4 text-center"
+        variants={{
+          hidden: { opacity: 0 },
+          visible: {
+            opacity: 1,
+            transition: { staggerChildren: 0.12, delayChildren: 0.2 },
+          },
+        }}
       >
-        {/* Main title */}
-        <motion.h1
-          variants={itemVariants}
-          className="gradient-text-rainbow mb-6 text-5xl font-extrabold tracking-tighter sm:text-6xl md:text-7xl lg:text-8xl"
+        {/* --- Nobel Laureate Badge --- */}
+        <motion.div
+          variants={{
+            hidden: { opacity: 0, y: 20, filter: 'blur(6px)' },
+            visible: {
+              opacity: 1,
+              y: 0,
+              filter: 'blur(0px)',
+              transition: { duration: 0.7, ease: [0.22, 1, 0.36, 1] },
+            },
+          }}
+          className="mb-8"
         >
-          OPTIC OHM
-        </motion.h1>
+          <span className="inline-flex items-center rounded-full border border-white/10 bg-white/[0.03] px-4 py-1.5 text-[11px] uppercase tracking-[0.15em] text-white/50 backdrop-blur-sm sm:text-xs">
+            Nobel Laureate Muhammad Yunus
+          </span>
+        </motion.div>
 
-        {/* Subheading */}
+        {/* --- Main Title --- */}
+        <h1 className="mb-6 flex flex-wrap justify-center overflow-hidden text-6xl font-black uppercase leading-[0.9] tracking-tighter sm:text-7xl md:text-8xl lg:text-9xl">
+          {TITLE.split('').map((char, i) => {
+            const isSpace = char === ' ';
+            if (isSpace) return <span key={i} className="w-[0.2em] sm:w-[0.25em] md:w-[0.3em]" />;
+            return (
+              <motion.span
+                key={i}
+                initial={{ opacity: 0, y: 60, rotateX: -80 }}
+                animate={{
+                  opacity: 1,
+                  y: 0,
+                  rotateX: 0,
+                }}
+                transition={{
+                  duration: 0.7,
+                  delay: 0.35 + i * 0.06,
+                  ease: [0.22, 1, 0.36, 1],
+                }}
+                className="inline-block"
+                style={{
+                  background:
+                    'linear-gradient(135deg, #10b981 0%, #06b6d4 40%, #8b5cf6 80%, #10b981 100%)',
+                  backgroundSize: '300% 300%',
+                  WebkitBackgroundClip: 'text',
+                  WebkitTextFillColor: 'transparent',
+                  backgroundClip: 'text',
+                  animation: 'gradient-shift 6s ease infinite',
+                  textShadow: '0 0 80px rgba(16,185,129,0.15)',
+                  filter: 'drop-shadow(0 0 30px rgba(16,185,129,0.12))',
+                }}
+              >
+                {char}
+              </motion.span>
+            );
+          })}
+        </h1>
+
+        {/* --- Tagline --- */}
+        <motion.div
+          variants={{
+            hidden: { opacity: 0, y: 20 },
+            visible: {
+              opacity: 1,
+              y: 0,
+              transition: { duration: 0.8, ease: [0.22, 1, 0.36, 1] },
+            },
+          }}
+          className="mb-3 flex flex-col items-center"
+        >
+          <p className="text-xs font-semibold uppercase tracking-[0.3em] text-white/60 sm:text-sm md:text-base">
+            The Three Zero Ecosystem
+          </p>
+          {/* Animated line */}
+          <motion.div
+            initial={{ scaleX: 0 }}
+            animate={{ scaleX: 1 }}
+            transition={{ duration: 1.2, delay: 1.2, ease: [0.22, 1, 0.36, 1] }}
+            className="mt-3 h-px w-32 sm:w-40 md:w-48"
+            style={{
+              background: 'linear-gradient(90deg, transparent, #10b981, #06b6d4, transparent)',
+            }}
+          />
+        </motion.div>
+
+        {/* --- Description --- */}
         <motion.p
-          variants={itemVariants}
-          className="mb-4 text-xl font-semibold tracking-wide sm:text-2xl md:text-3xl"
-          style={{
-            background: 'linear-gradient(135deg, #10b981, #34d399, #6ee7b7)',
-            WebkitBackgroundClip: 'text',
-            WebkitTextFillColor: 'transparent',
-            backgroundClip: 'text',
+          variants={{
+            hidden: { opacity: 0, y: 16 },
+            visible: {
+              opacity: 1,
+              y: 0,
+              transition: { duration: 0.8, ease: [0.22, 1, 0.36, 1] },
+            },
+          }}
+          className="mx-auto mt-5 mb-12 max-w-2xl text-sm leading-relaxed text-white/40 sm:text-base md:text-lg"
+        >
+          Zero Poverty&nbsp;·&nbsp;Zero Unemployment&nbsp;·&nbsp;Zero Net Carbon Emissions
+        </motion.p>
+
+        {/* --- Stat Boxes --- */}
+        <motion.div
+          variants={{
+            hidden: { opacity: 0 },
+            visible: {
+              opacity: 1,
+              transition: { staggerChildren: 0.12, delayChildren: 1.0 },
+            },
+          }}
+          className="mb-14 grid w-full max-w-3xl grid-cols-1 gap-4 sm:grid-cols-3 sm:gap-6"
+        >
+          {stats.map((stat, i) => (
+            <motion.div
+              key={stat.label}
+              variants={{
+                hidden: { opacity: 0, y: 24 },
+                visible: {
+                  opacity: 1,
+                  y: 0,
+                  transition: { duration: 0.7, ease: [0.22, 1, 0.36, 1] },
+                },
+              }}
+              className={cn(
+                'relative rounded-lg border border-white/[0.06] bg-white/[0.02] px-4 py-5 backdrop-blur-sm sm:px-6 sm:py-6',
+                'border-t-2',
+                stat.borderClass
+              )}
+            >
+              <p
+                className={cn(
+                  'font-mono text-2xl font-bold tracking-tight sm:text-3xl',
+                  stat.textClass
+                )}
+              >
+                {counters[i]}
+              </p>
+              <p className="mt-1 text-[11px] font-medium uppercase tracking-wider text-white/35 sm:text-xs">
+                {stat.label}
+              </p>
+            </motion.div>
+          ))}
+        </motion.div>
+
+        {/* --- CTA Button --- */}
+        <motion.div
+          variants={{
+            hidden: { opacity: 0, y: 20 },
+            visible: {
+              opacity: 1,
+              y: 0,
+              transition: { duration: 0.8, ease: [0.22, 1, 0.36, 1] },
+            },
           }}
         >
-          A World of Three Zeros
-        </motion.p>
-
-        {/* Description line 1 */}
-        <motion.p
-          variants={itemVariants}
-          className="mx-auto mb-2 max-w-2xl text-sm leading-relaxed text-white/50 sm:text-base md:text-lg"
-        >
-          The New Economics of Zero Poverty, Zero Unemployment, and Zero Net
-          Carbon Emissions
-        </motion.p>
-
-        {/* Description line 2 */}
-        <motion.p
-          variants={itemVariants}
-          className="mb-10 text-xs text-white/30 sm:text-sm md:text-base"
-        >
-          Based on the Vision of Nobel Laureate Muhammad Yunus
-        </motion.p>
-
-        {/* CTA Button */}
-        <motion.div variants={itemVariants}>
           <Button
             onClick={scrollToOverview}
             size="lg"
-            className="group relative overflow-hidden rounded-full border border-emerald-500/30 bg-emerald-500/10 px-8 py-6 text-base font-semibold text-emerald-400 backdrop-blur-sm transition-all duration-500 hover:border-emerald-400/50 hover:bg-emerald-500/20 hover:text-emerald-300 hover:shadow-[0_0_30px_rgba(16,185,129,0.3)] sm:px-10 sm:py-7 sm:text-lg"
+            className={cn(
+              'group relative overflow-hidden rounded-full',
+              'border border-emerald-500/30 bg-transparent',
+              'px-7 py-5 text-sm font-semibold tracking-wide text-emerald-400',
+              'transition-all duration-500',
+              'hover:border-emerald-400/60 hover:bg-emerald-500/[0.08] hover:text-emerald-300',
+              'hover:shadow-[0_0_40px_rgba(16,185,129,0.2)]',
+              'sm:px-9 sm:py-6 sm:text-base'
+            )}
           >
-            <span className="relative z-10">Explore the System</span>
+            <span className="relative z-10 flex items-center gap-2">
+              Enter the Ecosystem
+              <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
+            </span>
             {/* Pulse ring */}
-            <span className="absolute inset-0 rounded-full border border-emerald-400/20 animate-[breathe_2.5s_ease-in-out_infinite]" />
-            <span className="absolute inset-0 rounded-full border border-emerald-400/10 animate-[breathe_2.5s_ease-in-out_infinite_0.5s]" />
+            <span
+              className="absolute inset-0 rounded-full border border-emerald-400/20"
+              style={{ animation: 'breathe 3s ease-in-out infinite' }}
+            />
           </Button>
         </motion.div>
-
-        {/* Stat cards */}
-        <motion.div
-          className="mt-16 grid w-full max-w-3xl grid-cols-1 gap-4 sm:mt-20 sm:grid-cols-3"
-          initial="hidden"
-          animate="visible"
-        >
-          {stats.map((stat, i) => {
-            const Icon = stat.icon;
-            return (
-              <motion.div
-                key={stat.label}
-                custom={i}
-                variants={statCardVariants}
-                className={cn(
-                  'glass-card glass-card-hover flex flex-col items-center gap-3 rounded-xl border p-5 transition-all duration-500 sm:p-6',
-                  stat.borderColor,
-                  stat.hoverBorder
-                )}
-                style={{ boxShadow: `0 0 20px ${stat.glow}` }}
-              >
-                <div
-                  className={cn(
-                    'flex h-12 w-12 items-center justify-center rounded-xl bg-white/5 sm:h-14 sm:w-14',
-                    stat.iconColor
-                  )}
-                >
-                  <Icon className="h-6 w-6 sm:h-7 sm:w-7" />
-                </div>
-                <span
-                  className={cn(
-                    'text-base font-bold tracking-wide sm:text-lg',
-                    stat.gradient
-                  )}
-                >
-                  {stat.label}
-                </span>
-              </motion.div>
-            );
-          })}
-        </motion.div>
-      </motion.div>
-
-      {/* Scroll indicator */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 2.2, duration: 1 }}
-        className="absolute bottom-8 left-1/2 z-10 -translate-x-1/2"
-      >
-        <motion.button
-          onClick={scrollToOverview}
-          animate={{ y: [0, 8, 0] }}
-          transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
-          className="flex flex-col items-center gap-1 text-white/20 transition-colors hover:text-white/40"
-          aria-label="Scroll to overview"
-        >
-          <span className="text-[10px] uppercase tracking-[0.2em]">Scroll</span>
-          <ChevronDown className="h-4 w-4" />
-        </motion.button>
       </motion.div>
     </section>
   );

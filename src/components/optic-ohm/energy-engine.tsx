@@ -415,7 +415,7 @@ function EnergyOutputStat() {
       <div className="text-xs text-zinc-600 mt-2">Sustained by waste-to-energy + airborne wind systems</div>
 
       {/* Mini bar breakdown */}
-      <div className="flex items-center justify-center gap-4 mt-4 text-[10px]">
+      <div className="flex flex-wrap items-center justify-center gap-3 mt-4 text-[10px]">
         <div className="flex items-center gap-1.5">
           <div className="w-2 h-2 rounded-full bg-amber-500" />
           <span className="text-zinc-500">Waste → Elec: 142.3 MW</span>

@@ -481,7 +481,7 @@ export default function InteractiveSimulation() {
             <div className="mt-6 flex items-center gap-3">
               <Button
                 onClick={store.toggleRunning}
-                className="relative flex-1 items-center justify-center gap-2 rounded-xl py-6 text-base font-bold tracking-wider uppercase transition-all"
+                className="relative flex-1 items-center justify-center gap-2 rounded-xl py-4 sm:py-6 text-sm sm:text-base font-bold tracking-wider uppercase transition-all"
                 style={{
                   background: store.isRunning
                     ? 'linear-gradient(135deg, rgba(239,68,68,0.15), rgba(239,68,68,0.05))'
@@ -523,7 +523,7 @@ export default function InteractiveSimulation() {
 
               <Button
                 onClick={handleReset}
-                className="rounded-xl px-5 py-6 text-white/50 transition-all hover:bg-white/5 hover:text-white/80"
+                className="rounded-xl px-5 py-4 sm:py-6 text-white/50 transition-all hover:bg-white/5 hover:text-white/80"
                 style={{
                   background: 'rgba(255,255,255,0.03)',
                   border: '1px solid rgba(255,255,255,0.08)',
@@ -556,7 +556,7 @@ export default function InteractiveSimulation() {
             </div>
 
             {/* 2x2 Metric Cards */}
-            <div className="mb-6 grid grid-cols-2 gap-4">
+            <div className="mb-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
               <MetricCard
                 title="Poverty Level"
                 icon={<Heart className="h-4 w-4 text-emerald-400" />}

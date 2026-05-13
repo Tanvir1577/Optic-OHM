@@ -106,7 +106,6 @@ function ConveyorSegment({
     >
       <div
         className="glass-card rounded-xl p-4 flex flex-col items-center gap-2 relative overflow-hidden"
-        style={{ minWidth: 140 }}
       >
         {/* Conveyor belt animated stripe */}
         <div className="absolute bottom-0 left-0 right-0 h-2 overflow-hidden rounded-b-xl">
@@ -638,7 +637,7 @@ export default function IndustryEngine() {
           transition={{ duration: 0.8, delay: 1 }}
           className="mt-16 flex flex-col items-center gap-2"
         >
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center justify-center gap-3">
             <span className="text-xs text-white/30">Energy Engine</span>
             <div className="w-16 h-px bg-gradient-to-r from-amber-500/40 to-transparent" />
             <span className="text-xs text-amber-400/60 font-medium">Industry Engine</span>

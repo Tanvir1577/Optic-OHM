@@ -533,7 +533,7 @@ export default function AIControlEngine() {
           <h2 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight mb-4">
             <span className="gradient-text-purple">AI CONTROL ENGINE</span>
           </h2>
-          <p className="text-zinc-400 text-lg md:text-xl max-w-2xl mx-auto">
+          <p className="text-zinc-400 text-base sm:text-lg md:text-xl max-w-2xl mx-auto">
             OPTIC OHM Core Intelligence
           </p>
         </motion.div>
@@ -574,7 +574,7 @@ export default function AIControlEngine() {
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, margin: '-60px' }}
-          className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-16"
+          className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-16"
         >
           <AIActionCard
             step={1}

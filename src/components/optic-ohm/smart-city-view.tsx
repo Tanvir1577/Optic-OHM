@@ -623,12 +623,14 @@ export default function SmartCityView() {
           animate={titleInView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 1, delay: 0.3 }}
         >
-          {/* Statistics overlay cards */}
-          <StatCard label="Population" value="2.4M" icon={Users} color="#a78bfa" delay={1.5} />
-          <StatCard label="Active Factories" value="347" icon={Factory} color="#fbbf24" delay={1.8} />
-          <StatCard label="Green Spaces" value="89%" icon={Leaf} color="#4ade80" delay={2.1} />
-          <StatCard label="Air Quality" value="Excellent" icon={Wind} color="#22d3ee" delay={2.4} />
-          <StatCard label="Employment" value="97%" icon={Building2} color="#06b6d4" delay={2.7} />
+          {/* Statistics overlay cards (hidden on mobile to prevent overlap) */}
+          <div className="hidden md:block">
+            <StatCard label="Population" value="2.4M" icon={Users} color="#a78bfa" delay={1.5} />
+            <StatCard label="Active Factories" value="347" icon={Factory} color="#fbbf24" delay={1.8} />
+            <StatCard label="Green Spaces" value="89%" icon={Leaf} color="#4ade80" delay={2.1} />
+            <StatCard label="Air Quality" value="Excellent" icon={Wind} color="#22d3ee" delay={2.4} />
+            <StatCard label="Employment" value="97%" icon={Building2} color="#06b6d4" delay={2.7} />
+          </div>
 
           {/* City SVG */}
           <svg
