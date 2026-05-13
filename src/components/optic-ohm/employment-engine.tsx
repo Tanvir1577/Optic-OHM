@@ -481,9 +481,9 @@ function CitySkyline() {
   ];
 
   return (
-    <div className="w-full max-w-2xl mx-auto">
-      {/* Skyline container */}
-      <div className="relative flex items-end justify-center gap-[3px] md:gap-1" style={{ height: 180 }}>
+    <div className="w-full max-w-2xl mx-auto overflow-x-auto">
+      {/* Skyline container — scale down on small screens to prevent overflow */}
+      <div className="relative flex items-end justify-center gap-[3px] md:gap-1 min-w-[560px] sm:min-w-0 scale-[0.65] sm:scale-75 md:scale-100 origin-bottom" style={{ height: 180 }}>
         {buildings.map((b, i) => (
           <div key={i} className="flex flex-col items-center gap-0">
             {/* Building */}

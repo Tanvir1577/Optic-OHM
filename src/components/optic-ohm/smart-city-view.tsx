@@ -1,9 +1,9 @@
 'use client';
 
 import { useRef, useEffect, useState, useCallback } from 'react';
-import { motion, useInView, useSpring, useMotionValue, useTransform } from 'framer-motion';
+import { motion, useInView, useSpring, useTransform } from 'framer-motion';
 import {
-  Users, Factory, Wind, TreePine, Building2, Sparkles, Zap, Leaf
+  Users, Factory, Wind, Building2, Sparkles, Leaf
 } from 'lucide-react';
 
 /* ------------------------------------------------------------------ */
@@ -459,58 +459,6 @@ function Building({ data, index }: { data: BuildingData; index: number }) {
 }
 
 /* ------------------------------------------------------------------ */
-/*  Statistics Overlay Card                                            */
-/* ------------------------------------------------------------------ */
-function StatCard({
-  label,
-  value,
-  icon: Icon,
-  color,
-  delay,
-}: {
-  label: string;
-  value: string;
-  icon: React.ElementType;
-  color: string;
-  delay: number;
-}) {
-  const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { once: true, margin: '-30px' });
-
-  return (
-    <motion.div
-      ref={ref}
-      initial={{ opacity: 0, y: 20, scale: 0.9 }}
-      animate={inView ? { opacity: 1, y: 0, scale: 1 } : {}}
-      transition={{ duration: 0.6, delay, ease: [0.22, 1, 0.36, 1] }}
-      className="absolute z-20"
-      style={{
-        top: `${12 + (delay * 2.5) % 30}%`,
-        left: `${5 + (delay * 18) % 75}%`,
-      }}
-    >
-      <div
-        className="glass-card rounded-lg px-3 py-2 sm:px-4 sm:py-3 flex items-center gap-2 sm:gap-3 backdrop-blur-md"
-        style={{ borderColor: `${color}25` }}
-      >
-        <div
-          className="shrink-0 flex h-8 w-8 items-center justify-center rounded-lg"
-          style={{ backgroundColor: `${color}15` }}
-        >
-          <Icon className="h-4 w-4" style={{ color }} />
-        </div>
-        <div>
-          <div className="text-xs sm:text-sm font-bold" style={{ color }}>
-            {value}
-          </div>
-          <div className="text-[10px] sm:text-xs text-white/40">{label}</div>
-        </div>
-      </div>
-    </motion.div>
-  );
-}
-
-/* ------------------------------------------------------------------ */
 /*  Animated Statistic Counter                                         */
 /* ------------------------------------------------------------------ */
 function AnimatedStat({
@@ -623,14 +571,7 @@ export default function SmartCityView() {
           animate={titleInView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 1, delay: 0.3 }}
         >
-          {/* Statistics overlay cards (hidden on mobile to prevent overlap) */}
-          <div className="hidden md:block">
-            <StatCard label="Population" value="2.4M" icon={Users} color="#a78bfa" delay={1.5} />
-            <StatCard label="Active Factories" value="347" icon={Factory} color="#fbbf24" delay={1.8} />
-            <StatCard label="Green Spaces" value="89%" icon={Leaf} color="#4ade80" delay={2.1} />
-            <StatCard label="Air Quality" value="Excellent" icon={Wind} color="#22d3ee" delay={2.4} />
-            <StatCard label="Employment" value="97%" icon={Building2} color="#06b6d4" delay={2.7} />
-          </div>
+          {/* Statistics are shown in the grid below to prevent overlap */}
 
           {/* City SVG */}
           <svg

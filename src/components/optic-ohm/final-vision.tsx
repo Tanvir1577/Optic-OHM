@@ -377,20 +377,17 @@ function ThreeZeroSymbol() {
               filter="url(#circleGlow)"
             />
 
-            {/* Outer glow ring */}
-            <motion.circle
+            {/* Outer glow ring — pure CSS animation, no Framer Motion pathLength conflict */}
+            <circle
               cx={c.cx}
               cy={c.cy}
               r={c.r + 6}
               fill="none"
               stroke={c.color}
               strokeWidth="0.5"
+              strokeDasharray="4 6"
               opacity="0.25"
-              initial={{ pathLength: 0 }}
-              animate={inView ? { pathLength: 1 } : {}}
-              transition={{ duration: 1.5, delay: 0.5 + i * 0.3 }}
               style={{
-                strokeDasharray: '4 6',
                 animation: `spin-slow ${20 + i * 5}s linear infinite`,
                 transformOrigin: `${c.cx}px ${c.cy}px`,
               }}

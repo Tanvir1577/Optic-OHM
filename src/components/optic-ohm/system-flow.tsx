@@ -8,8 +8,6 @@ import { Zap, Factory, Users, Trees, Brain, ArrowRight } from 'lucide-react'
    DATA
    ═══════════════════════════════════════════════════════ */
 
-/* SVG viewBox 0 0 800 800 — center (400,400), radius ~250 */
-
 interface SvgNode {
   id: string
   x: number
@@ -334,6 +332,7 @@ function FlowChain({
 
 export default function SystemFlow() {
   const sectionRef = useRef<HTMLElement>(null)
+  const svgInView = useInView(sectionRef, { once: true, margin: '-80px' })
 
   const containerVariants = {
     hidden: {},
@@ -393,7 +392,7 @@ export default function SystemFlow() {
               System Architecture
             </span>
           </div>
-          <h2 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight mb-4">
+          <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight mb-4">
             <span className="gradient-text-rainbow">SYSTEM INTERCONNECTION</span>
           </h2>
           <p className="text-zinc-400 text-base sm:text-lg md:text-xl max-w-2xl mx-auto">
@@ -441,13 +440,16 @@ export default function SystemFlow() {
                   stroke={line.color}
                   strokeWidth="1"
                   strokeDasharray="6 4"
-                  opacity="0.2"
-                  style={{ animation: `system-dash 2s linear ${i * 0.3}s infinite` }}
+                  opacity={svgInView ? 0.2 : 0}
+                  style={{
+                    animation: svgInView ? `system-dash 2s linear ${i * 0.3}s infinite` : 'none',
+                    transition: 'opacity 1s ease',
+                  }}
                   markerEnd="url(#markerPurple)"
                 />
               ))}
 
-              {/* ── Connection paths ── */}
+              {/* ── Connection paths (pure CSS animation, no Framer Motion conflict) ── */}
               {connections.map((conn) => (
                 <g key={conn.id}>
                   {/* Glow background path */}
@@ -458,8 +460,8 @@ export default function SystemFlow() {
                     opacity={0.08}
                     strokeLinecap="round"
                   />
-                  {/* Main path with flowing dash */}
-                  <motion.path
+                  {/* Main path with flowing dash — CSS only, no Framer Motion */}
+                  <path
                     d={conn.path}
                     stroke={conn.color}
                     strokeWidth={conn.strokeWidth || 2}
@@ -467,15 +469,9 @@ export default function SystemFlow() {
                     strokeLinecap="round"
                     strokeDasharray="12 6"
                     markerEnd={`url(#${conn.marker})`}
-                    initial={{ pathLength: 0, opacity: 0 }}
-                    whileInView={{ pathLength: 1, opacity: conn.opacity || 0.7 }}
-                    viewport={{ once: true }}
-                    transition={{ duration: 1.5, ease: 'easeInOut' }}
-                    onAnimationComplete={() => {
-                      // After initial draw, add flowing animation via style
-                    }}
                     style={{
-                      animation: `${conn.dashAnim} 1.5s linear infinite`,
+                      animation: svgInView ? `${conn.dashAnim} 1.5s linear infinite` : 'none',
+                      transition: 'opacity 1s ease',
                     }}
                   />
                 </g>
@@ -601,7 +597,7 @@ export default function SystemFlow() {
               const iconSize = isPoverty ? 'w-4 h-4' : 'w-6 h-6 sm:w-7 sm:h-7'
               const circleSize = isPoverty
                 ? 'w-[52px] h-[52px] sm:w-[58px] sm:h-[58px]'
-                : 'w-[68px] h-[68px] sm:w-[76px] sm:w-[76px] md:w-[84px] md:h-[84px]'
+                : 'w-[68px] h-[68px] sm:w-[76px] sm:h-[76px] md:w-[84px] md:h-[84px]'
 
               return (
                 <motion.div

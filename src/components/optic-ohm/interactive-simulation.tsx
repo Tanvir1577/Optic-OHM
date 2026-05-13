@@ -1,11 +1,10 @@
 'use client';
 
-import { useEffect, useCallback, useMemo } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { useEffect, useCallback, useMemo, useRef } from 'react';
+import { motion, AnimatePresence, useInView } from 'framer-motion';
 import { useSimulationStore } from './simulation-store';
 import { Slider } from '@/components/ui/slider';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
 import {
   Heart,
   Cloud,
@@ -24,7 +23,7 @@ import {
 } from 'lucide-react';
 
 /* ------------------------------------------------------------------ */
-/*  Helper: status label from a 0–100 value (lower-is-better variant) */
+/*  Helper: status label from a 0–100 value                            */
 /* ------------------------------------------------------------------ */
 function statusLabel(
   value: number,
@@ -32,22 +31,19 @@ function statusLabel(
 ): {
   text: string;
   color: string;
-  trendIcon: 'down' | 'up' | 'flat';
 } {
-  const v = lowerIsBetter ? value : value;
   if (lowerIsBetter) {
-    if (v <= 30)
-      return { text: 'Low', color: 'text-emerald-400', trendIcon: 'down' };
-    if (v <= 60)
-      return { text: 'Medium', color: 'text-amber-400', trendIcon: 'flat' };
-    return { text: 'High', color: 'text-red-400', trendIcon: 'up' };
+    if (value <= 30)
+      return { text: 'Low', color: 'text-emerald-400' };
+    if (value <= 60)
+      return { text: 'Medium', color: 'text-amber-400' };
+    return { text: 'High', color: 'text-red-400' };
   }
-  // higher-is-better
-  if (v >= 70)
-    return { text: 'Optimal', color: 'text-emerald-400', trendIcon: 'up' };
-  if (v >= 40)
-    return { text: 'Moderate', color: 'text-amber-400', trendIcon: 'flat' };
-  return { text: 'Low', color: 'text-red-400', trendIcon: 'down' };
+  if (value >= 70)
+    return { text: 'Optimal', color: 'text-emerald-400' };
+  if (value >= 40)
+    return { text: 'Moderate', color: 'text-amber-400' };
+  return { text: 'Low', color: 'text-red-400' };
 }
 
 /* ------------------------------------------------------------------ */
@@ -60,7 +56,6 @@ interface ControlSliderProps {
   onChange: (v: number) => void;
   colorClass: string;
   glowColor: string;
-  trackColor: string;
 }
 
 function ControlSlider({
@@ -70,16 +65,9 @@ function ControlSlider({
   onChange,
   colorClass,
   glowColor,
-  trackColor,
 }: ControlSliderProps) {
   return (
-    <motion.div
-      initial={{ opacity: 0, x: -30 }}
-      whileInView={{ opacity: 1, x: 0 }}
-      viewport={{ once: true }}
-      transition={{ duration: 0.5 }}
-      className="glass-card rounded-xl p-4"
-    >
+    <div className="glass-card rounded-xl p-4">
       <div className="mb-3 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <span
@@ -92,16 +80,13 @@ function ControlSlider({
             {label}
           </span>
         </div>
-        <motion.span
-          key={Math.round(value)}
-          initial={{ scale: 1.3, color: glowColor }}
-          animate={{ scale: 1, color: '#ffffff' }}
-          transition={{ duration: 0.3 }}
+        {/* Plain span - NO key prop, NO motion to avoid re-animation on every tick */}
+        <span
           className="font-mono text-lg font-bold"
           style={{ color: glowColor }}
         >
           {Math.round(value)}
-        </motion.span>
+        </span>
       </div>
 
       <div className={`slider-${colorClass}`}>
@@ -117,14 +102,12 @@ function ControlSlider({
 
       {/* Thin track indicator */}
       <div className="mt-2 h-1 w-full overflow-hidden rounded-full bg-white/5">
-        <motion.div
-          className="h-full rounded-full"
-          style={{ backgroundColor: glowColor }}
-          animate={{ width: `${value}%` }}
-          transition={{ type: 'spring', stiffness: 120, damping: 20 }}
+        <div
+          className="h-full rounded-full transition-all duration-200"
+          style={{ backgroundColor: glowColor, width: `${value}%` }}
         />
       </div>
-    </motion.div>
+    </div>
   );
 }
 
@@ -152,14 +135,7 @@ function MetricCard({
   const roundedValue = Math.round(value * 10) / 10;
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20, scale: 0.95 }}
-      whileInView={{ opacity: 1, y: 0, scale: 1 }}
-      viewport={{ once: true }}
-      transition={{ duration: 0.5 }}
-      whileHover={{ scale: 1.02 }}
-      className="glass-card glass-card-hover rounded-xl p-5 transition-all"
-    >
+    <div className="glass-card glass-card-hover rounded-xl p-5 transition-all">
       {/* Header */}
       <div className="mb-3 flex items-center justify-between">
         <div className="flex items-center gap-2">
@@ -181,25 +157,21 @@ function MetricCard({
         </span>
       </div>
 
-      {/* Big number */}
+      {/* Big number — plain span, no key, no motion */}
       <div className="mb-3 flex items-baseline gap-1">
-        <motion.span
-          key={Math.round(roundedValue)}
-          initial={{ y: -8, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          transition={{ duration: 0.2 }}
+        <span
           className="font-mono text-3xl font-bold tracking-tight"
           style={{ color }}
         >
           {roundedValue.toFixed(1)}
-        </motion.span>
+        </span>
         <span className="text-sm text-white/30">%</span>
       </div>
 
-      {/* Progress bar */}
+      {/* Progress bar — CSS transition instead of motion for smooth updates */}
       <div className="h-2 w-full overflow-hidden rounded-full bg-white/5">
-        <motion.div
-          className="h-full rounded-full"
+        <div
+          className="h-full rounded-full transition-all duration-300 ease-out"
           style={{
             backgroundColor: lowerIsBetter
               ? value > 60
@@ -208,12 +180,11 @@ function MetricCard({
                   ? '#f59e0b'
                   : '#10b981'
               : color,
+            width: `${value}%`,
           }}
-          animate={{ width: `${value}%` }}
-          transition={{ type: 'spring', stiffness: 100, damping: 20 }}
         />
       </div>
-    </motion.div>
+    </div>
   );
 }
 
@@ -222,7 +193,7 @@ function MetricCard({
 /* ------------------------------------------------------------------ */
 interface ZeroBarProps {
   label: string;
-  progress: number; // 0-100, higher = closer to zero
+  progress: number;
   color: string;
   glowColor: string;
   icon: React.ReactNode;
@@ -232,13 +203,7 @@ function ZeroBar({ label, progress, color, glowColor, icon }: ZeroBarProps) {
   const clampedProgress = Math.max(0, Math.min(100, progress));
 
   return (
-    <motion.div
-      initial={{ opacity: 0, x: 20 }}
-      whileInView={{ opacity: 1, x: 0 }}
-      viewport={{ once: true }}
-      transition={{ duration: 0.5 }}
-      className="glass-card rounded-xl p-4"
-    >
+    <div className="glass-card rounded-xl p-4">
       <div className="mb-2 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <span
@@ -251,59 +216,36 @@ function ZeroBar({ label, progress, color, glowColor, icon }: ZeroBarProps) {
             {label}
           </span>
         </div>
-        <motion.span
-          key={Math.round(clampedProgress)}
-          initial={{ scale: 1.2 }}
-          animate={{ scale: 1 }}
+        <span
           className="font-mono text-sm font-bold"
           style={{ color }}
         >
           {Math.round(clampedProgress)}%
-        </motion.span>
+        </span>
       </div>
 
       {/* Main progress bar */}
       <div className="relative h-3 w-full overflow-hidden rounded-full bg-white/5">
-        <motion.div
-          className="absolute inset-y-0 left-0 rounded-full"
+        <div
+          className="absolute inset-y-0 left-0 rounded-full transition-all duration-300 ease-out"
           style={{
             backgroundColor: color,
             boxShadow: `0 0 12px ${glowColor}`,
+            width: `${clampedProgress}%`,
           }}
-          animate={{ width: `${clampedProgress}%` }}
-          transition={{ type: 'spring', stiffness: 90, damping: 18 }}
         />
-        {/* Animated scan line */}
-        {clampedProgress > 5 && (
-          <motion.div
-            className="absolute inset-y-0 w-1 rounded-full bg-white/40"
-            animate={{ left: ['0%', '100%'] }}
-            transition={{
-              duration: 2,
-              repeat: Infinity,
-              ease: 'linear',
-            }}
-          />
-        )}
       </div>
 
       {/* Completion badge */}
-      <AnimatePresence>
-        {clampedProgress >= 90 && (
-          <motion.div
-            initial={{ opacity: 0, scale: 0.5, y: -5 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.5 }}
-            className="mt-2 flex items-center gap-1"
-          >
-            <Target className="h-3 w-3" style={{ color }} />
-            <span className="text-[10px] font-bold tracking-wider" style={{ color }}>
-              NEARLY ACHIEVED
-            </span>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </motion.div>
+      {clampedProgress >= 90 && (
+        <div className="mt-2 flex items-center gap-1">
+          <Target className="h-3 w-3" style={{ color }} />
+          <span className="text-[10px] font-bold tracking-wider" style={{ color }}>
+            NEARLY ACHIEVED
+          </span>
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -311,6 +253,8 @@ function ZeroBar({ label, progress, color, glowColor, icon }: ZeroBarProps) {
 /*  Main InteractiveSimulation Component                              */
 /* ------------------------------------------------------------------ */
 export default function InteractiveSimulation() {
+  const sectionRef = useRef<HTMLElement>(null);
+  const isInView = useInView(sectionRef, { once: true, margin: '-100px' });
   const store = useSimulationStore();
 
   /* Tick loop */
@@ -365,6 +309,7 @@ export default function InteractiveSimulation() {
   return (
     <section
       id="simulation"
+      ref={sectionRef}
       className="relative min-h-screen overflow-hidden bg-[#050510] py-20 lg:py-28"
     >
       {/* Background effects */}
@@ -380,8 +325,7 @@ export default function InteractiveSimulation() {
         {/* Section Header */}
         <motion.div
           initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
+          animate={isInView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.6 }}
           className="mb-12 text-center"
         >
@@ -391,7 +335,7 @@ export default function InteractiveSimulation() {
               REAL-TIME ENGINE
             </span>
           </div>
-          <h2 className="gradient-text-purple mb-3 text-4xl font-bold tracking-tight sm:text-5xl lg:text-6xl">
+          <h2 className="gradient-text-purple mb-3 text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight">
             INTERACTIVE SIMULATION
           </h2>
           <p className="mx-auto max-w-2xl text-base text-white/40 sm:text-lg">
@@ -405,8 +349,7 @@ export default function InteractiveSimulation() {
           {/* ====== LEFT: CONTROL PANEL ====== */}
           <motion.div
             initial={{ opacity: 0, x: -40 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
+            animate={isInView ? { opacity: 1, x: 0 } : {}}
             transition={{ duration: 0.6, delay: 0.1 }}
           >
             <div className="mb-6 flex items-center gap-3">
@@ -415,11 +358,7 @@ export default function InteractiveSimulation() {
                 CONTROL PANEL
               </h3>
               {store.isRunning && (
-                <motion.span
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  className="flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-3 py-1"
-                >
+                <span className="flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-3 py-1">
                   <span className="relative flex h-2 w-2">
                     <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
                     <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
@@ -427,7 +366,7 @@ export default function InteractiveSimulation() {
                   <span className="text-[10px] font-semibold tracking-wider text-emerald-400">
                     LIVE
                   </span>
-                </motion.span>
+                </span>
               )}
             </div>
 
@@ -440,7 +379,6 @@ export default function InteractiveSimulation() {
                 onChange={store.setEnergyLevel}
                 colorClass="emerald"
                 glowColor="#10b981"
-                trackColor="emerald"
               />
 
               {/* Factory Activity */}
@@ -451,7 +389,6 @@ export default function InteractiveSimulation() {
                 onChange={store.setFactoryActivity}
                 colorClass="amber"
                 glowColor="#f59e0b"
-                trackColor="amber"
               />
 
               {/* Carbon Absorption */}
@@ -462,7 +399,6 @@ export default function InteractiveSimulation() {
                 onChange={store.setCarbonAbsorption}
                 colorClass="green"
                 glowColor="#22c55e"
-                trackColor="green"
               />
 
               {/* Employment Rate */}
@@ -473,7 +409,6 @@ export default function InteractiveSimulation() {
                 onChange={store.setEmploymentRate}
                 colorClass="cyan"
                 glowColor="#06b6d4"
-                trackColor="cyan"
               />
             </div>
 
@@ -492,33 +427,19 @@ export default function InteractiveSimulation() {
                   color: store.isRunning ? '#f87171' : '#34d399',
                 }}
               >
-                <AnimatePresence mode="wait">
+                <span className="flex items-center gap-2">
                   {store.isRunning ? (
-                    <motion.span
-                      key="pause"
-                      initial={{ scale: 0, rotate: -90 }}
-                      animate={{ scale: 1, rotate: 0 }}
-                      exit={{ scale: 0, rotate: 90 }}
-                      transition={{ duration: 0.2 }}
-                      className="flex items-center gap-2"
-                    >
+                    <>
                       <Pause className="h-5 w-5" />
                       Pause Simulation
-                    </motion.span>
+                    </>
                   ) : (
-                    <motion.span
-                      key="play"
-                      initial={{ scale: 0, rotate: 90 }}
-                      animate={{ scale: 1, rotate: 0 }}
-                      exit={{ scale: 0, rotate: -90 }}
-                      transition={{ duration: 0.2 }}
-                      className="flex items-center gap-2"
-                    >
+                    <>
                       <Play className="h-5 w-5" />
                       Run Simulation
-                    </motion.span>
+                    </>
                   )}
-                </AnimatePresence>
+                </span>
               </Button>
 
               <Button
@@ -544,8 +465,7 @@ export default function InteractiveSimulation() {
           {/* ====== RIGHT: LIVE DASHBOARD ====== */}
           <motion.div
             initial={{ opacity: 0, x: 40 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
+            animate={isInView ? { opacity: 1, x: 0 } : {}}
             transition={{ duration: 0.6, delay: 0.2 }}
           >
             <div className="mb-6 flex items-center gap-3">
@@ -582,14 +502,7 @@ export default function InteractiveSimulation() {
                 iconBg="#8b5cf6"
               />
               {/* System Balance — special card */}
-              <motion.div
-                initial={{ opacity: 0, y: 20, scale: 0.95 }}
-                whileInView={{ opacity: 1, y: 0, scale: 1 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.5, delay: 0.3 }}
-                whileHover={{ scale: 1.02 }}
-                className="glass-card glass-card-hover relative overflow-hidden rounded-xl p-5 transition-all"
-              >
+              <div className="glass-card glass-card-hover relative overflow-hidden rounded-xl p-5 transition-all">
                 {/* Animated gradient background */}
                 <div
                   className="pointer-events-none absolute inset-0 opacity-10"
@@ -637,36 +550,29 @@ export default function InteractiveSimulation() {
                     </span>
                   </div>
 
-                  {/* Big number */}
+                  {/* Big number — plain span */}
                   <div className="mb-2 flex items-baseline gap-1">
-                    <motion.span
-                      key={Math.round(systemBalance)}
-                      initial={{ y: -8, opacity: 0 }}
-                      animate={{ y: 0, opacity: 1 }}
-                      transition={{ duration: 0.2 }}
-                      className="gradient-text-rainbow font-mono text-4xl font-black tracking-tight"
-                    >
+                    <span className="gradient-text-rainbow font-mono text-4xl font-black tracking-tight">
                       {systemBalance.toFixed(1)}
-                    </motion.span>
+                    </span>
                     <span className="text-sm text-white/30">%</span>
                   </div>
 
                   {/* Progress bar with rainbow */}
                   <div className="relative h-2 w-full overflow-hidden rounded-full bg-white/5">
-                    <motion.div
-                      className="h-full rounded-full"
+                    <div
+                      className="h-full rounded-full transition-all duration-300 ease-out"
                       style={{
                         background:
                           'linear-gradient(90deg, #10b981, #06b6d4, #8b5cf6)',
                         boxShadow:
                           '0 0 10px rgba(16,185,129,0.4), 0 0 20px rgba(6,182,212,0.3)',
+                        width: `${systemBalance}%`,
                       }}
-                      animate={{ width: `${systemBalance}%` }}
-                      transition={{ type: 'spring', stiffness: 90, damping: 18 }}
                     />
                   </div>
                 </div>
-              </motion.div>
+              </div>
             </div>
 
             {/* ====== THREE ZEROS VISUALIZATION ====== */}
@@ -700,15 +606,6 @@ export default function InteractiveSimulation() {
                 icon={<Leaf className="h-3.5 w-3.5 text-green-400" />}
               />
             </div>
-
-            {/* Holographic scan line overlay */}
-            <div
-              className="pointer-events-none absolute inset-0 opacity-[0.015]"
-              style={{
-                background:
-                  'repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(255,255,255,0.5) 2px, rgba(255,255,255,0.5) 4px)',
-              }}
-            />
           </motion.div>
         </div>
       </div>
