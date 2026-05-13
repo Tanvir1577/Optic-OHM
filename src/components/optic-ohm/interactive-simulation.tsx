@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useCallback, useMemo, useRef } from 'react';
-import { motion, AnimatePresence, useInView } from 'framer-motion';
+import { motion, useInView } from 'framer-motion';
 import { useSimulationStore } from './simulation-store';
 import { Slider } from '@/components/ui/slider';
 import { Button } from '@/components/ui/button';
@@ -255,16 +255,43 @@ function ZeroBar({ label, progress, color, glowColor, icon }: ZeroBarProps) {
 export default function InteractiveSimulation() {
   const sectionRef = useRef<HTMLElement>(null);
   const isInView = useInView(sectionRef, { once: true, margin: '-100px' });
-  const store = useSimulationStore();
 
-  /* Tick loop */
+  /* Individual zustand selectors to avoid re-renders on every tick */
+  const isRunning = useSimulationStore((s) => s.isRunning);
+  const energyLevel = useSimulationStore((s) => s.energyLevel);
+  const factoryActivity = useSimulationStore((s) => s.factoryActivity);
+  const carbonAbsorption = useSimulationStore((s) => s.carbonAbsorption);
+  const employmentRate = useSimulationStore((s) => s.employmentRate);
+  const povertyLevel = useSimulationStore((s) => s.povertyLevel);
+  const pollutionLevel = useSimulationStore((s) => s.pollutionLevel);
+  const aiEfficiency = useSimulationStore((s) => s.aiEfficiency);
+  const tickCount = useSimulationStore((s) => s.tickCount);
+  const tick = useSimulationStore((s) => s.tick);
+  const toggleRunning = useSimulationStore((s) => s.toggleRunning);
+  const setEnergyLevel = useSimulationStore((s) => s.setEnergyLevel);
+  const setFactoryActivity = useSimulationStore((s) => s.setFactoryActivity);
+  const setCarbonAbsorption = useSimulationStore((s) => s.setCarbonAbsorption);
+  const setEmploymentRate = useSimulationStore((s) => s.setEmploymentRate);
+
+  /* Tick loop — isRunning ref to avoid re-subscribing effect */
+  const isRunningRef = useRef(isRunning);
+  const tickRef = useRef(tick);
+
   useEffect(() => {
-    if (!store.isRunning) return;
+    isRunningRef.current = isRunning;
+  }, [isRunning]);
+
+  useEffect(() => {
+    tickRef.current = tick;
+  }, [tick]);
+
+  useEffect(() => {
+    if (!isRunning) return;
     const interval = setInterval(() => {
-      store.tick();
+      tickRef.current();
     }, 100);
     return () => clearInterval(interval);
-  }, [store.isRunning, store.tick]);
+  }, [isRunning]);
 
   /* Reset */
   const handleReset = useCallback(() => {
@@ -281,29 +308,29 @@ export default function InteractiveSimulation() {
   }, []);
 
   /* Derived values for Three Zeros */
-  const zeroPoverty = useMemo(() => 100 - store.povertyLevel, [store.povertyLevel]);
+  const zeroPoverty = useMemo(() => 100 - povertyLevel, [povertyLevel]);
   const zeroUnemployment = useMemo(
-    () => store.employmentRate,
-    [store.employmentRate]
+    () => employmentRate,
+    [employmentRate]
   );
   const zeroCarbon = useMemo(
-    () => 100 - store.pollutionLevel,
-    [store.pollutionLevel]
+    () => 100 - pollutionLevel,
+    [pollutionLevel]
   );
 
   /* System balance score */
   const systemBalance = useMemo(() => {
     const raw =
-      (100 - store.povertyLevel) * 0.3 +
-      (100 - store.pollutionLevel) * 0.3 +
-      store.employmentRate * 0.2 +
-      store.aiEfficiency * 0.2;
+      (100 - povertyLevel) * 0.3 +
+      (100 - pollutionLevel) * 0.3 +
+      employmentRate * 0.2 +
+      aiEfficiency * 0.2;
     return Math.round(raw * 10) / 10;
   }, [
-    store.povertyLevel,
-    store.pollutionLevel,
-    store.employmentRate,
-    store.aiEfficiency,
+    povertyLevel,
+    pollutionLevel,
+    employmentRate,
+    aiEfficiency,
   ]);
 
   return (
@@ -357,7 +384,7 @@ export default function InteractiveSimulation() {
               <h3 className="gradient-text-purple text-xl font-bold tracking-wider sm:text-2xl">
                 CONTROL PANEL
               </h3>
-              {store.isRunning && (
+              {isRunning && (
                 <span className="flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-3 py-1">
                   <span className="relative flex h-2 w-2">
                     <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
@@ -375,8 +402,8 @@ export default function InteractiveSimulation() {
               <ControlSlider
                 label="Energy Level"
                 icon={<Zap className="h-4 w-4 text-emerald-400" />}
-                value={store.energyLevel}
-                onChange={store.setEnergyLevel}
+                value={energyLevel}
+                onChange={setEnergyLevel}
                 colorClass="emerald"
                 glowColor="#10b981"
               />
@@ -385,8 +412,8 @@ export default function InteractiveSimulation() {
               <ControlSlider
                 label="Factory Activity"
                 icon={<Factory className="h-4 w-4 text-amber-400" />}
-                value={store.factoryActivity}
-                onChange={store.setFactoryActivity}
+                value={factoryActivity}
+                onChange={setFactoryActivity}
                 colorClass="amber"
                 glowColor="#f59e0b"
               />
@@ -395,8 +422,8 @@ export default function InteractiveSimulation() {
               <ControlSlider
                 label="Carbon Absorption"
                 icon={<Leaf className="h-4 w-4 text-green-400" />}
-                value={store.carbonAbsorption}
-                onChange={store.setCarbonAbsorption}
+                value={carbonAbsorption}
+                onChange={setCarbonAbsorption}
                 colorClass="green"
                 glowColor="#22c55e"
               />
@@ -405,8 +432,8 @@ export default function InteractiveSimulation() {
               <ControlSlider
                 label="Employment Rate"
                 icon={<Users className="h-4 w-4 text-cyan-400" />}
-                value={store.employmentRate}
-                onChange={store.setEmploymentRate}
+                value={employmentRate}
+                onChange={setEmploymentRate}
                 colorClass="cyan"
                 glowColor="#06b6d4"
               />
@@ -415,20 +442,20 @@ export default function InteractiveSimulation() {
             {/* Play/Pause + Reset */}
             <div className="mt-6 flex items-center gap-3">
               <Button
-                onClick={store.toggleRunning}
+                onClick={toggleRunning}
                 className="relative flex-1 items-center justify-center gap-2 rounded-xl py-4 sm:py-6 text-sm sm:text-base font-bold tracking-wider uppercase transition-all"
                 style={{
-                  background: store.isRunning
+                  background: isRunning
                     ? 'linear-gradient(135deg, rgba(239,68,68,0.15), rgba(239,68,68,0.05))'
                     : 'linear-gradient(135deg, rgba(16,185,129,0.2), rgba(16,185,129,0.05))',
-                  border: store.isRunning
+                  border: isRunning
                     ? '1px solid rgba(239,68,68,0.3)'
                     : '1px solid rgba(16,185,129,0.3)',
-                  color: store.isRunning ? '#f87171' : '#34d399',
+                  color: isRunning ? '#f87171' : '#34d399',
                 }}
               >
                 <span className="flex items-center gap-2">
-                  {store.isRunning ? (
+                  {isRunning ? (
                     <>
                       <Pause className="h-5 w-5" />
                       Pause Simulation
@@ -457,7 +484,7 @@ export default function InteractiveSimulation() {
             {/* Tick counter */}
             <div className="mt-4 flex items-center justify-center gap-2">
               <span className="text-[10px] font-medium tracking-widest text-white/20 uppercase">
-                Tick #{store.tickCount}
+                Tick #{tickCount}
               </span>
             </div>
           </motion.div>
@@ -480,7 +507,7 @@ export default function InteractiveSimulation() {
               <MetricCard
                 title="Poverty Level"
                 icon={<Heart className="h-4 w-4 text-emerald-400" />}
-                value={store.povertyLevel}
+                value={povertyLevel}
                 color="#10b981"
                 lowerIsBetter
                 iconBg="#10b981"
@@ -488,7 +515,7 @@ export default function InteractiveSimulation() {
               <MetricCard
                 title="Pollution Level"
                 icon={<Cloud className="h-4 w-4 text-amber-400" />}
-                value={store.pollutionLevel}
+                value={pollutionLevel}
                 color="#f59e0b"
                 lowerIsBetter
                 iconBg="#f59e0b"
@@ -496,7 +523,7 @@ export default function InteractiveSimulation() {
               <MetricCard
                 title="AI Efficiency"
                 icon={<Brain className="h-4 w-4 text-purple-400" />}
-                value={store.aiEfficiency}
+                value={aiEfficiency}
                 color="#8b5cf6"
                 lowerIsBetter={false}
                 iconBg="#8b5cf6"

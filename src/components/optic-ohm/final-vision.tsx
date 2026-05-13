@@ -73,7 +73,7 @@ function QuoteBlock() {
             backgroundSize: '200% 100%',
           }}
           animate={{ backgroundPosition: ['200% 0%', '-200% 0%'] }}
-          transition={{ duration: 4, repeat: Infinity, ease: 'linear' }}
+          transition={{ duration: 4, repeat: Infinity, ease: [0, 0, 1, 1] }}
         />
         {/* Inner glass */}
         <div
@@ -358,7 +358,7 @@ function ThreeZeroSymbol() {
                 duration: 3,
                 delay: 0.5 + i * 0.2,
                 repeat: Infinity,
-                ease: 'easeInOut',
+                ease: [0.42, 0, 0.58, 1],
               }}
               style={{ filter: `blur(10px)` }}
             />
@@ -428,7 +428,7 @@ function ThreeZeroSymbol() {
               strokeLinecap="round"
               initial={{ pathLength: 0, opacity: 0 }}
               animate={inView ? { pathLength: 1, opacity: 1 } : {}}
-              transition={{ duration: 0.6, delay: 1.5 + i * 0.4, ease: 'easeOut' }}
+              transition={{ duration: 0.6, delay: 1.5 + i * 0.4, ease: [0.22, 1, 0.36, 1] }}
               filter="url(#strikeGlow)"
             />
 
@@ -506,7 +506,7 @@ function CTAButton() {
           Join the Movement
           <motion.span
             animate={{ x: [0, 4, 0] }}
-            transition={{ duration: 1.5, repeat: Infinity, ease: 'easeInOut' }}
+            transition={{ duration: 1.5, repeat: Infinity, ease: [0.42, 0, 0.58, 1] }}
             className="inline-block"
           >
             <ArrowRight className="h-5 w-5" />

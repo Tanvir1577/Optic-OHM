@@ -36,3 +36,26 @@ Stage Summary:
 - Found and fixed employment-engine.tsx CitySkyline overflow
 - Minor concerns noted: employment-engine tooltips on mobile (low severity), ai-control-engine nodes at edge on tiny screens (low severity)
 - Decorative glow orbs use large fixed sizes but are clipped by section overflow-hidden (acceptable)
+
+---
+Task ID: 3
+Agent: Full-Stack Developer
+Task: Fix all broken OPTIC OHM website components (6 priority fixes)
+
+Work Log:
+- Read worklog.md and all 6 target component files plus simulation-store.ts
+- Fixed industry-engine.tsx: Added `styleOverride` prop to `GearIcon` component interface, spread it into SVG style
+- Fixed environment-engine.tsx: Changed `ease: 'easeOut'` to `ease: [0.22, 1, 0.36, 1]` in `itemVariants`
+- Fixed final-vision.tsx: Changed all string ease values (`'easeOut'`, `'easeInOut'`, `'linear'`) to cubic-bezier arrays in motion.line transitions, shimmer animation, pulsing glow, and arrow bounce
+- Fixed system-flow.tsx: Changed `ease: 'easeOut'` to `ease: [0.22, 1, 0.36, 1]` in `fadeUp` variant. Verified all `whileInView` already had `once: true`. Verified connection paths use pure CSS animation (no Framer Motion conflict)
+- Fixed interactive-simulation.tsx: Replaced `const store = useSimulationStore()` with 15 individual selectors (`isRunning`, `energyLevel`, `tickCount`, etc.) to prevent re-renders on every tick. Used refs + effects pattern for tick loop to avoid stale closures. Removed unused `AnimatePresence` import. All `store.xxx` references replaced with individual selector variables
+- Fixed smart-city-view.tsx: Added `relative z-10` to statistics grid to ensure proper stacking above SVG container
+- Also fixed industry-engine.tsx: Changed remaining `ease: 'easeOut'` to array form in energy level bar transition
+
+Stage Summary:
+- All 6 fixes applied successfully
+- Lint passes with 0 errors
+- Dev server compiles and serves HTTP 200
+- No import/export style changes made
+- No architecture changes made
+- All existing visual styles preserved

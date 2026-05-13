@@ -58,7 +58,7 @@ function SmokeParticle({ delay, x }: { delay: number; x: number }) {
 }
 
 /* ─── rotating gear SVG ─── */
-function GearIcon({ size = 48, color = '#fbbf24', className = '' }: { size?: number; color?: string; className?: string }) {
+function GearIcon({ size = 48, color = '#fbbf24', className = '', styleOverride }: { size?: number; color?: string; className?: string; styleOverride?: React.CSSProperties }) {
   return (
     <svg
       width={size}
@@ -66,7 +66,7 @@ function GearIcon({ size = 48, color = '#fbbf24', className = '' }: { size?: num
       viewBox="0 0 24 24"
       fill="none"
       className={className}
-      style={{ animation: 'spin-slow 4s linear infinite' }}
+      style={{ animation: 'spin-slow 4s linear infinite', ...styleOverride }}
     >
       <path
         d="M12 15a3 3 0 100-6 3 3 0 000 6z"
@@ -318,7 +318,7 @@ export default function IndustryEngine() {
                       initial={{ width: 0 }}
                       whileInView={{ width: `${energyLevel}%` }}
                       viewport={{ once: true }}
-                      transition={{ duration: 1.5, delay: 0.5, ease: 'easeOut' }}
+                      transition={{ duration: 1.5, delay: 0.5, ease: [0.22, 1, 0.36, 1] }}
                     />
                   </div>
                 </div>
