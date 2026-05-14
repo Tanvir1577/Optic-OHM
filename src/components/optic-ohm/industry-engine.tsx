@@ -41,17 +41,27 @@ function useCounter(target: number, duration = 2000, startOnView = false) {
 }
 
 /* ─── smoke particle component ─── */
+/* Deterministic pseudo-random for SSR hydration consistency */
+function seededRandom(seed: number): number {
+  const x = Math.sin(seed * 12.9898 + seed * 0.1) * 43758.5453;
+  return x - Math.floor(x);
+}
+
 function SmokeParticle({ delay, x }: { delay: number; x: number }) {
+  const seed = delay * 13 + x * 7;
+  const r1 = seededRandom(seed);
+  const r2 = seededRandom(seed + 1);
+  const r3 = seededRandom(seed + 2);
   return (
     <div
       className="absolute rounded-full"
       style={{
         left: x,
         bottom: 0,
-        width: 12 + Math.random() * 8,
-        height: 12 + Math.random() * 8,
-        background: `radial-gradient(circle, rgba(107,114,128,${0.4 + Math.random() * 0.3}), transparent)`,
-        animation: `smoke-rise ${2.5 + Math.random() * 1.5}s ease-out ${delay}s infinite`,
+        width: 12 + r1 * 8,
+        height: 12 + r2 * 8,
+        background: `radial-gradient(circle, rgba(107,114,128,${0.4 + r3 * 0.3}), transparent)`,
+        animation: `smoke-rise ${2.5 + r1 * 1.5}s ease-out ${delay}s infinite`,
       }}
     />
   );

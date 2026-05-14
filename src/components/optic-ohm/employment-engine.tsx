@@ -511,7 +511,7 @@ function CitySkyline() {
                       width: '100%',
                       aspectRatio: '1',
                       background: 'rgba(34,211,238,0.25)',
-                      animation: `city-flicker ${2 + Math.random() * 3}s ease-in-out ${b.delay + wi * 0.12}s infinite`,
+                      animation: `city-flicker ${2 + (b.seed + wi) % 3}s ease-in-out ${b.delay + wi * 0.12}s infinite`,
                       minHeight: 3,
                     }}
                   />

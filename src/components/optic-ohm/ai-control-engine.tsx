@@ -86,6 +86,11 @@ function Gauge({ label, value, maxVal = 100, color = '#8b5cf6', delay = 0 }: {
 }
 
 /* ─── Data Stream Column ─── */
+function seededRandom(seed: number): number {
+  const x = Math.sin(seed * 12.9898 + seed * 0.1) * 43758.5453;
+  return x - Math.floor(x);
+}
+
 function DataColumn({ delay = 0 }: { delay?: number }) {
   const chars = useMemo(() => {
     const pool = '0123456789ABCDEF.:;|/<>{}[]@#$%^&*'
@@ -93,12 +98,12 @@ function DataColumn({ delay = 0 }: { delay?: number }) {
     for (let i = 0; i < 20; i++) {
       let line = ''
       for (let j = 0; j < 8; j++) {
-        line += pool[Math.floor(Math.random() * pool.length)]
+        line += pool[Math.floor(seededRandom(delay * 100 + i * 8 + j) * pool.length)]
       }
       lines.push(line)
     }
     return lines
-  }, [])
+  }, [delay])
 
   return (
     <div className="w-6 h-32 overflow-hidden relative font-mono text-[7px] text-purple-500/30 leading-3">
