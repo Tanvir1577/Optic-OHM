@@ -60,6 +60,19 @@ const calculateDerived = (state: SimulationState): Partial<SimulationState> => {
   };
 };
 
+// Helper to recalculate derived values after a primary value changes
+const setAndRecalc = (
+  key: keyof SimulationState,
+  value: number,
+  set: (fn: (s: SimulationStore) => Partial<SimulationStore>) => void,
+  get: () => SimulationStore
+) => {
+  const current = get();
+  const newState = { ...current, [key]: value } as SimulationState;
+  const derived = calculateDerived(newState);
+  set({ ...derived, [key]: value });
+};
+
 export const useSimulationStore = create<SimulationStore>((set, get) => ({
   energyLevel: 65,
   factoryActivity: 55,
@@ -71,10 +84,10 @@ export const useSimulationStore = create<SimulationStore>((set, get) => ({
   isRunning: false,
   tickCount: 0,
 
-  setEnergyLevel: (v) => set({ energyLevel: v }),
-  setFactoryActivity: (v) => set({ factoryActivity: v }),
-  setCarbonAbsorption: (v) => set({ carbonAbsorption: v }),
-  setEmploymentRate: (v) => set({ employmentRate: v }),
+  setEnergyLevel: (v) => setAndRecalc("energyLevel", v, set, get),
+  setFactoryActivity: (v) => setAndRecalc("factoryActivity", v, set, get),
+  setCarbonAbsorption: (v) => setAndRecalc("carbonAbsorption", v, set, get),
+  setEmploymentRate: (v) => setAndRecalc("employmentRate", v, set, get),
 
   toggleRunning: () => set((s) => ({ isRunning: !s.isRunning })),
 

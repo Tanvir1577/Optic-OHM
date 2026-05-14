@@ -1,7 +1,7 @@
 'use client'
 
 import { useRef } from 'react'
-import { motion, useInView } from 'framer-motion'
+import { motion } from 'framer-motion'
 import { Zap, Factory, Users, Trees, Brain, ArrowRight } from 'lucide-react'
 
 /* ═══════════════════════════════════════════════════════
@@ -332,7 +332,6 @@ function FlowChain({
 
 export default function SystemFlow() {
   const sectionRef = useRef<HTMLElement>(null)
-  const svgInView = useInView(sectionRef, { once: true, margin: '-80px' })
 
   const containerVariants = {
     hidden: {},
@@ -440,9 +439,10 @@ export default function SystemFlow() {
                   stroke={line.color}
                   strokeWidth="1"
                   strokeDasharray="6 4"
-                  opacity={svgInView ? 0.2 : 0}
+                  opacity={0.2}
+                  className="animate-system-dash"
                   style={{
-                    animation: svgInView ? `system-dash 2s linear ${i * 0.3}s infinite` : 'none',
+                    animationDelay: `${i * 0.3}s`,
                     transition: 'opacity 1s ease',
                   }}
                   markerEnd="url(#markerPurple)"
@@ -460,7 +460,7 @@ export default function SystemFlow() {
                     opacity={0.08}
                     strokeLinecap="round"
                   />
-                  {/* Main path with flowing dash — CSS only, no Framer Motion */}
+                  {/* Main path with flowing dash — always animated, opacity controls visibility */}
                   <path
                     d={conn.path}
                     stroke={conn.color}
@@ -469,8 +469,9 @@ export default function SystemFlow() {
                     strokeLinecap="round"
                     strokeDasharray="12 6"
                     markerEnd={`url(#${conn.marker})`}
+                    className="animate-system-dash"
                     style={{
-                      animation: svgInView ? `${conn.dashAnim} 1.5s linear infinite` : 'none',
+                      animationDuration: '1.5s',
                       transition: 'opacity 1s ease',
                     }}
                   />
@@ -784,3 +785,4 @@ export default function SystemFlow() {
     </section>
   )
 }
+

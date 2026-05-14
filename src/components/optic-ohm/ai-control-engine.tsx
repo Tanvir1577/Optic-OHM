@@ -125,17 +125,22 @@ function DataColumn({ delay = 0 }: { delay?: number }) {
 }
 
 /* ─── Neural Network Lines ─── */
+const NEURAL_LINE_COORDS = [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330].map((angle) => ({
+  x2: Math.round((200 + Math.cos((angle * Math.PI) / 180) * 180) * 100) / 100,
+  y2: Math.round((200 + Math.sin((angle * Math.PI) / 180) * 180) * 100) / 100,
+}))
+
 function NeuralLines() {
   return (
     <svg className="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 400 400">
       {/* Radial lines from center */}
-      {[0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330].map((angle, i) => (
+      {NEURAL_LINE_COORDS.map((coords, i) => (
         <line
           key={i}
           x1="200"
           y1="200"
-          x2={200 + Math.cos((angle * Math.PI) / 180) * 180}
-          y2={200 + Math.sin((angle * Math.PI) / 180) * 180}
+          x2={coords.x2}
+          y2={coords.y2}
           stroke="rgba(139, 92, 246, 0.15)"
           strokeWidth="1"
           style={{ animation: `neural-pulse ${2 + i * 0.15}s ease-in-out ${i * 0.1}s infinite` }}
@@ -384,8 +389,8 @@ function AICore() {
       ].map(({ angle, icon: NodeIcon }, i) => {
         const radius = 42
         const rad = (angle * Math.PI) / 180
-        const x = 50 + radius * Math.cos(rad)
-        const y = 50 + radius * Math.sin(rad)
+        const x = Math.round((50 + radius * Math.cos(rad)) * 10) / 10
+        const y = Math.round((50 + radius * Math.sin(rad)) * 10) / 10
         return (
           <div
             key={i}

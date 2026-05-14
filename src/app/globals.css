@@ -653,6 +653,11 @@ html {
   animation: dash-move 1s linear infinite;
 }
 
+/* System flow dash animation class (for SVG elements) */
+.animate-system-dash {
+  animation: system-dash 1.5s linear infinite;
+}
+
 /* Flowing gradient border */
 @keyframes border-flow {
   0% { background-position: 0% 50%; }
