@@ -580,7 +580,8 @@ html {
   background: conic-gradient(from 0deg, #10b981, #06b6d4, #8b5cf6, #f59e0b, #10b981);
   border-radius: inherit;
   z-index: -1;
-  animation: spin-slow 6s linear infinite;
+  animation: gradient-shift 4s ease infinite;
+  background-size: 300% 300%;
 }
 
 .animated-border::after {
@@ -716,13 +717,10 @@ html {
 
 /* City light flicker */
 @keyframes city-flicker {
-  0%, 100% { opacity: 0.3; }
-  5% { opacity: 1; }
-  10% { opacity: 0.5; }
-  15% { opacity: 0.8; }
-  50% { opacity: 0.4; }
-  80% { opacity: 0.9; }
-  85% { opacity: 0.3; }
+  0%, 100% { opacity: 0.5; }
+  30% { opacity: 0.9; }
+  60% { opacity: 0.6; }
+  80% { opacity: 0.85; }
 }
 
 /* Workforce network node */
@@ -934,12 +932,6 @@ html {
   50% {
     opacity: 1;
   }
-  52% {
-    opacity: 0.85;
-  }
-  54% {
-    opacity: 1;
-  }
 }
 
 /* Data column scroll */
@@ -1046,18 +1038,18 @@ html {
 
 /* Chain node sequential glow */
 @keyframes chain-glow {
-  0% { opacity: 0.2; transform: scale(0.96); }
+  0% { opacity: 0.45; transform: scale(0.97); }
   6% { opacity: 1; transform: scale(1.03); }
   88% { opacity: 1; transform: scale(1); }
-  94%, 100% { opacity: 0.2; transform: scale(0.96); }
+  94%, 100% { opacity: 0.45; transform: scale(0.97); }
 }
 
 /* Chain arrow sequential glow */
 @keyframes chain-arrow-glow {
-  0% { opacity: 0.15; }
+  0% { opacity: 0.3; }
   6% { opacity: 0.8; }
   88% { opacity: 0.8; }
-  94%, 100% { opacity: 0.15; }
+  94%, 100% { opacity: 0.3; }
 }
 
 /* System flow particle dash */

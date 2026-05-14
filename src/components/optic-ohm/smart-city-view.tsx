@@ -573,12 +573,13 @@ export default function SmartCityView() {
         >
           {/* Statistics are shown in the grid below to prevent overlap */}
 
-          {/* City SVG */}
+          {/* City SVG - fixed viewBox for consistent rendering */}
           <svg
             viewBox="0 0 950 430"
             className="w-full h-auto"
             fill="none"
             preserveAspectRatio="xMidYMid meet"
+            style={{ minHeight: '200px' }}
           >
             <defs>
               {/* AI Tower glow filter */}
@@ -642,19 +643,21 @@ export default function SmartCityView() {
           </svg>
         </motion.div>
 
-        {/* Animated Statistics Row */}
-        <motion.div
-          className="mt-10 relative z-10 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4"
-          initial={{ opacity: 0, y: 30 }}
-          animate={titleInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.8, delay: 0.8 }}
-        >
-          <AnimatedStat label="Population" targetValue={2400} suffix="K" icon={Users} color="#a78bfa" delay={0} />
-          <AnimatedStat label="Factories" targetValue={347} suffix="" icon={Factory} color="#fbbf24" delay={0.2} />
-          <AnimatedStat label="Green Spaces" targetValue={89} suffix="%" icon={Leaf} color="#4ade80" delay={0.4} />
-          <AnimatedStat label="Air Quality" targetValue={98} suffix="/100" icon={Wind} color="#22d3ee" delay={0.6} />
-          <AnimatedStat label="Employment" targetValue={97} suffix="%" icon={Building2} color="#06b6d4" delay={0.8} />
-        </motion.div>
+        {/* Animated Statistics Row - separate from SVG to prevent overlap */}
+        <div className="relative z-10 mt-8">
+          <motion.div
+            className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4"
+            initial={{ opacity: 0, y: 30 }}
+            animate={titleInView ? { opacity: 1, y: 0 } : {}}
+            transition={{ duration: 0.8, delay: 0.8 }}
+          >
+            <AnimatedStat label="Population" targetValue={2400} suffix="K" icon={Users} color="#a78bfa" delay={0} />
+            <AnimatedStat label="Factories" targetValue={347} suffix="" icon={Factory} color="#fbbf24" delay={0.2} />
+            <AnimatedStat label="Green Spaces" targetValue={89} suffix="%" icon={Leaf} color="#4ade80" delay={0.4} />
+            <AnimatedStat label="Air Quality" targetValue={98} suffix="/100" icon={Wind} color="#22d3ee" delay={0.6} />
+            <AnimatedStat label="Employment" targetValue={97} suffix="%" icon={Building2} color="#06b6d4" delay={0.8} />
+          </motion.div>
+        </div>
 
         {/* Engine Status Row */}
         <motion.div

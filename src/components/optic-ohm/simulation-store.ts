@@ -68,7 +68,7 @@ export const useSimulationStore = create<SimulationStore>((set, get) => ({
   povertyLevel: 55,
   pollutionLevel: 45,
   aiEfficiency: 60,
-  isRunning: true,
+  isRunning: false,
   tickCount: 0,
 
   setEnergyLevel: (v) => set({ energyLevel: v }),

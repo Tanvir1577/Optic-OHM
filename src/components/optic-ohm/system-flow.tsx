@@ -60,12 +60,12 @@ const svgNodes: Record<string, SvgNode> = {
   },
   poverty: {
     id: 'poverty',
-    x: 400, y: 755,
+    x: 400, y: 730,
     label: 'ZERO',
     sublabel: 'POVERTY',
     color: '#06b6d4', colorLight: '#67e8f9',
     breatheClass: 'node-breathe-cyan',
-    pctX: 50, pctY: 94.4,
+    pctX: 50, pctY: 91.25,
   },
 }
 
@@ -409,7 +409,7 @@ export default function SystemFlow() {
           className="relative mx-auto"
           style={{ maxWidth: '700px' }}
         >
-          <div className="relative w-full" style={{ aspectRatio: '1 / 1', maxWidth: '700px' }}>
+          <div className="relative w-full" style={{ aspectRatio: '1 / 1', maxWidth: '700px', minHeight: '300px' }}>
 
             {/* ─ SVG Connection Layer ─ */}
             <svg
