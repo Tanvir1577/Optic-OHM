@@ -343,7 +343,7 @@ export default function SystemFlow() {
     hidden: { opacity: 0, y: 30, filter: 'blur(6px)' },
     visible: {
       opacity: 1, y: 0, filter: 'blur(0px)',
-      transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] },
+      transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] as [number, number, number, number] },
     },
   }
 
@@ -351,7 +351,7 @@ export default function SystemFlow() {
     hidden: { opacity: 0, scale: 0.4 },
     visible: {
       opacity: 1, scale: 1,
-      transition: { duration: 0.8, ease: [0.16, 1, 0.3, 1] },
+      transition: { duration: 0.8, ease: [0.16, 1, 0.3, 1] as [number, number, number, number] },
     },
   }
 
@@ -586,13 +586,14 @@ export default function SystemFlow() {
             {nodeKeys.map((key, idx) => {
               const node = svgNodes[key]
               const isPoverty = key === 'poverty'
-              const IconComponent = {
+              const iconMap: Record<string, React.ElementType> = {
                 energy: Zap,
                 industry: Factory,
                 employment: Users,
                 environment: Trees,
                 poverty: Users,
-              }[key]
+              }
+              const IconComponent = iconMap[key]
 
               const iconSize = isPoverty ? 'w-4 h-4' : 'w-6 h-6 sm:w-7 sm:h-7'
               const circleSize = isPoverty
@@ -620,10 +621,12 @@ export default function SystemFlow() {
                       animation: `${node.breatheClass} ${2.5 + idx * 0.3}s ease-in-out ${idx * 0.4}s infinite`,
                     }}
                   >
-                    <IconComponent
-                      className={iconSize}
-                      style={{ color: node.color }}
-                    />
+                    {IconComponent && (
+                      <IconComponent
+                        className={iconSize}
+                        style={{ color: node.color }}
+                      />
+                    )}
                   </div>
                   {/* Label */}
                   <div className="mt-1.5 text-center">

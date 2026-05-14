@@ -637,6 +637,15 @@ html {
   z-index: 1;
 }
 
+/* Hide scrollbar utility */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 /* Energy line animation */
 .energy-line {
   stroke-dasharray: 10 5;
