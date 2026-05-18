@@ -64,7 +64,7 @@ const calculateDerived = (state: SimulationState): Partial<SimulationState> => {
 const setAndRecalc = (
   key: keyof SimulationState,
   value: number,
-  set: (fn: (s: SimulationStore) => Partial<SimulationStore>) => void,
+  set: any,
   get: () => SimulationStore
 ) => {
   const current = get();

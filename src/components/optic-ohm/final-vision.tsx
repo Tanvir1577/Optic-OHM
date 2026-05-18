@@ -601,7 +601,10 @@ function Footer() {
         <div className="flex flex-col items-center gap-3 text-center">
           {/* Logo / Title */}
           <p className="text-xs sm:text-sm text-white/30 tracking-wider">
-            OPTIC OHM &copy; 2026 &mdash; A World of Three Zeros
+            OPTIC OHM © 2026 — A World of Three Zeros
+          </p>
+          <p className="text-xs sm:text-sm text-white/30 tracking-wider">
+            Built and developed by Tanvir Hussain
           </p>
 
           {/* Three icons */}
